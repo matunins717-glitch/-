@@ -1,0 +1,34 @@
+name: gazproekt-rental
+
+services:
+  backend:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    container_name: gazproekt-backend
+    environment:
+      - NODE_ENV=production
+      - PORT=5000
+      - JWT_ACCESS_SECRET=access_secret_change_me
+      - JWT_REFRESH_SECRET=refresh_secret_change_me
+      - ACCESS_TOKEN_TTL=15m
+      - REFRESH_TOKEN_TTL=30d
+    volumes:
+      - sqlite_data:/app/data
+    expose:
+      - "5000"
+    restart: unless-stopped
+
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+    container_name: gazproekt-frontend
+    depends_on:
+      - backend
+    ports:
+      - "${FRONTEND_PORT:-3001}:80"
+    restart: unless-stopped
+
+volumes:
+  sqlite_data:
